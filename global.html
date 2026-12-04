@@ -222,7 +222,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="base64.mjs.html">base64.mjs</a>, <a href="base64.mjs.html#line73">line 73</a>
+        <a href="base64.mjs.html">base64.mjs</a>, <a href="base64.mjs.html#line74">line 74</a>
     </li></ul></dd>
     
 
@@ -408,7 +408,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -477,7 +477,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="convert.mjs.html">convert.mjs</a>, <a href="convert.mjs.html#line67">line 67</a>
+        <a href="convert.mjs.html">convert.mjs</a>, <a href="convert.mjs.html#line68">line 68</a>
     </li></ul></dd>
     
 
@@ -663,7 +663,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -732,7 +732,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="crop.mjs.html">crop.mjs</a>, <a href="crop.mjs.html#line75">line 75</a>
+        <a href="crop.mjs.html">crop.mjs</a>, <a href="crop.mjs.html#line77">line 77</a>
     </li></ul></dd>
     
 
@@ -878,7 +878,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切左邊座標整數，單位px</p></td>
+            <td class="description last"><p>輸入裁切左邊座標整數，單位px，須為有效數字或十進位數字字串，四捨五入後須在0~100000000，否則reject</p></td>
         </tr>
 
     
@@ -914,7 +914,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切上邊座標整數，單位px</p></td>
+            <td class="description last"><p>輸入裁切上邊座標整數，單位px，同上</p></td>
         </tr>
 
     
@@ -950,7 +950,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切圖寬整數，單位px</p></td>
+            <td class="description last"><p>輸入裁切圖寬整數，單位px，同上但須在1~100000000</p></td>
         </tr>
 
     
@@ -986,7 +986,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切圖高整數，單位px</p></td>
+            <td class="description last"><p>輸入裁切圖高整數，單位px，同上</p></td>
         </tr>
 
     
@@ -1062,7 +1062,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -1125,13 +1125,18 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>圖片處理</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>圖片處理</p>
+<p>opt須為一般物件(undefined、null視為未給)，非一般物件或不可讀即reject(invalid opt: must be a readable object)；只讀其自有屬性。
+某鍵之值非預期時視為未給，改用預設(opt.debug為true時以警告提示)；裁切四鍵除外，給了而無效，或給了任一鍵而四鍵未齊，即reject。
+數值類(裁切值、density、回呼回值)只收有效數字或十進位數字字串，不收'0x10'、'Infinity'、NaN、布林等。
+回呼回值非正數，或四捨五入後不在1~100000000時，reject固定訊息(invalid ret...: must be ...)。
+輸出格式依fpOut之副檔名，不支援之格式(例如bmp、heic)由sharp拒絕；heif以AV1編碼。</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="proc.mjs.html">proc.mjs</a>, <a href="proc.mjs.html#line38">line 38</a>
+        <a href="proc.mjs.html">proc.mjs</a>, <a href="proc.mjs.html#line51">line 51</a>
     </li></ul></dd>
     
 
@@ -1380,7 +1385,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入指定圖片寬度函數，函數輸入會提供圖片metadata物件，預設null</p></td>
+            <td class="description last"><p>輸入指定圖片寬度函數，函數輸入會提供圖片metadata物件，須回傳(或resolve)正數，四捨五入為整數，預設null</p></td>
         </tr>
 
     
@@ -1420,7 +1425,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入指定圖片高度函數，函數輸入會提供圖片metadata物件，預設null</p></td>
+            <td class="description last"><p>輸入指定圖片高度函數，函數輸入會提供圖片metadata物件，須回傳(或resolve)正數，四捨五入為整數，預設null</p></td>
         </tr>
 
     
@@ -1460,7 +1465,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入指定圖片寬高度函數，函數輸入會提供圖片metadata物件，預設null</p></td>
+            <td class="description last"><p>輸入指定圖片寬高度函數，函數輸入會提供圖片metadata物件，須回傳(或resolve)含width與height正數之物件，四捨五入為整數，預設null</p></td>
         </tr>
 
     
@@ -1500,7 +1505,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切左邊座標整數，單位px，預設null</p></td>
+            <td class="description last"><p>輸入裁切左邊座標整數，單位px，四個裁切值須全給或全不給，給了而非有效數字即reject，預設null</p></td>
         </tr>
 
     
@@ -1540,7 +1545,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切上邊座標整數，單位px，預設null</p></td>
+            <td class="description last"><p>輸入裁切上邊座標整數，單位px，同上，預設null</p></td>
         </tr>
 
     
@@ -1580,7 +1585,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切圖寬整數，單位px，預設null</p></td>
+            <td class="description last"><p>輸入裁切圖寬整數，單位px，同上，預設null</p></td>
         </tr>
 
     
@@ -1620,7 +1625,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切圖高整數，單位px，預設null</p></td>
+            <td class="description last"><p>輸入裁切圖高整數，單位px，同上，預設null</p></td>
         </tr>
 
     
@@ -1660,7 +1665,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入DPI整數，主要用於向量圖轉點陣圖，預設96</p></td>
+            <td class="description last"><p>輸入DPI整數，主要用於向量圖轉點陣圖，非有效數字視為未給，小數四捨五入，預設96</p></td>
         </tr>
 
     
@@ -1776,7 +1781,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="resize.mjs.html">resize.mjs</a>, <a href="resize.mjs.html#line73">line 73</a>
+        <a href="resize.mjs.html">resize.mjs</a>, <a href="resize.mjs.html#line74">line 74</a>
     </li></ul></dd>
     
 
@@ -2034,7 +2039,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -2102,7 +2107,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 03 2026 14:26:35 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Fri Dec 04 2026 21:45:56 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
