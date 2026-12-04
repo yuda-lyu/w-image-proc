@@ -1,4 +1,5 @@
 import proc from './proc.mjs'
+import chkOpt from './chkOpt.mjs'
 
 
 /**
@@ -6,7 +7,7 @@ import proc from './proc.mjs'
  *
  * @param {String} fpInp 輸入來源圖片位置字串
  * @param {String} fpOut 輸入目標圖片位置字串
- * @param {Object} [opt={}] 輸入設定物件，含各種類編碼設定，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}
  * @return {Promise} 回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息
  * @example
  *
@@ -65,6 +66,9 @@ import proc from './proc.mjs'
  *
  */
 let convert = async(fpInp, fpOut, opt = {}) => {
+    //check opt
+    chkOpt(opt)
+
     let optExt = {
         ...opt,
         cropLeft: null, //移除

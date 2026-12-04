@@ -1,14 +1,12 @@
-import toLower from 'lodash-es/toLower.js'
+import get from 'lodash-es/get.js'
+import getFileType from 'wsemi/src/getFileType.mjs'
+import isestr from 'wsemi/src/isestr.mjs'
 
 
 let ext2mime = (ext) => {
-    ext = toLower(ext)
-    if (ext === 'png') return 'image/png'
-    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg'
-    if (ext === 'gif') return 'image/gif'
-    if (ext === 'svg') return 'image/svg+xml'
-    if (ext === 'webp') return 'image/webp'
-    return 'application/octet-stream'
+    //getFileType對表內未收錄之副檔名回傳null, 對非非空字串(含'')回傳全表, 兩者皆無acp而落預設
+    let acp = get(getFileType(ext), 'acp')
+    return isestr(acp) ? acp : 'application/octet-stream'
 }
 
 
