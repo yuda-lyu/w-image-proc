@@ -1,9 +1,9 @@
 {
   "name": "w-image-proc",
-  "version": "1.0.77",
+  "version": "1.0.78",
   "main": "dist/w-image-proc.umd.js",
   "dependencies": {
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "wsemi": "^1.9.104"
   },
   "devDependencies": {
