@@ -1,13 +1,14 @@
 {
   "name": "w-image-proc",
-  "version": "1.0.79",
+  "version": "1.0.80",
+  "description": "圖片之轉檔、縮小、裁切與轉Base64工具",
   "main": "dist/w-image-proc.umd.js",
   "dependencies": {
     "sharp": "^0.35.6",
-    "wsemi": "^1.9.106"
+    "wsemi": "^1.9.107"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.36"
+    "w-package-tools": "^1.1.37"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
@@ -25,7 +26,13 @@
     "resize",
     "crop",
     "base64",
-    "nodejs"
+    "nodejs",
+    "convert",
+    "thumbnail",
+    "圖片處理",
+    "轉檔",
+    "縮圖",
+    "裁切"
   ],
   "author": "yuda-lyu(semisphere)",
   "license": "MIT"
