@@ -1,11 +1,11 @@
 {
   "name": "w-image-proc",
-  "version": "1.0.84",
+  "version": "1.0.85",
   "description": "圖片之轉檔、縮小、裁切與轉Base64工具",
   "main": "dist/w-image-proc.umd.js",
   "dependencies": {
     "sharp": "^0.35.6",
-    "wsemi": "^1.9.111"
+    "wsemi": "^1.9.112"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.40"
