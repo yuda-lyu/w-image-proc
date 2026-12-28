@@ -472,10 +472,10 @@ describe('unit-opt', function() {
         }
         await runDims({ debug: true, funLog, density: '0x10', returnBase64: 'yes', funGetWidth: 987654, funGetHeight: 987654, funGetSize: 987654 })
         let all = msgs.join('\n')
-        assert.ok(all.includes('invalid opt.density: must be a valid number'), all)
-        assert.ok(all.includes('invalid opt.returnBase64: must be a boolean'), all)
+        assert.ok(all.includes('invalid opt.density: must be a valid number, using default 96'), all)
+        assert.ok(all.includes('invalid opt.returnBase64: must be a boolean, using default false'), all)
         for (let k of ['funGetWidth', 'funGetHeight', 'funGetSize']) {
-            assert.ok(all.includes(`invalid opt.${k}: must be a function`), `${k}\n${all}`)
+            assert.ok(all.includes(`invalid opt.${k}: must be a function, using default null`), `${k}\n${all}`)
         }
         assert.ok(!all.includes('0x10') && !all.includes('yes') && !all.includes('987654'), all)
     })

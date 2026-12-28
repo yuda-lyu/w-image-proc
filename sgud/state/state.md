@@ -6,13 +6,20 @@
 
 ## 圖片處理 `WImageProc`(`proc`、`convert`、`resize`、`crop`、`base64`)
 
-- 現況: 已實作.`package.json` 版本 1.0.74;1.0.74 之後有下列未發布之改動(破壞性見 README〈Breaking changes〉):
-  - data URL 之 MIME 改取 wsemi `getFileType`(R-MIME-01):`avif`、`tif`、`tiff`、`jpe` 不再標 `application/octet-stream`.
-  - 回呼回值與 `crop` 位置參數之型別與值域檢查(R-NUM-01).
-  - opt 經 `getOptReader` 讀取,數值鍵以 `isenum` 判定;裁切四鍵給了而無效或未齊即拒絕;非一般物件或不可讀之 opt 五個入口皆拒絕(R-OPT-01).
-  - `bmp` 不再列為支援格式;`heif` 以 AV1 產出(R-FMT-01).
-- 依賴: wsemi(本機安裝 1.9.95)、sharp(本機安裝 0.35.5).
-- 測試: `npm test`;`test/{base64,convert,crop,resize}.test.mjs`(標準輸出檔)、`test/unit-ext2mime.test.mjs`、`test/unit-format.test.mjs`、`test/unit-opt.test.mjs`、`test/unit-range.test.mjs`.
-- 驗證: 2026-12-04 全套 333 案綠(0 失敗、0 略過).
-- 已知缺口: 見規則帳本〈已知限制〉;排程第 904 項(未做):`force: false` 與 `heif` 之 data URL MIME 依實際格式、編碼選項鍵值為 `undefined`／`null` 時蓋掉套件預設.
-- 待辦: 發布(`dist/`、`docs/` 由 `script.txt` 流程產製).
+- 現況: 已實作.`package.json` 版本 1.0.94;晚於 1.0.94 之改動(破壞性見 README〈Breaking changes〉之 `After 1.0.94`):
+  - 五個入口共用內部函數 `procCore`,`opt` 原樣交給同一個讀取器,收拒、讀取時點與回呼中改寫之結果相同(R-OPT-01).
+  - 編碼選項值為 `undefined`、`null` 者與 `background: null` 視為未給,取套件預設(R-OPT-01).
+  - 寫檔改為原子寫入,失敗時原檔不變;訊息不帶路徑(R-IO-01).
+  - 輸入檔收指向檔案之連結;無效輸入檔之訊息為固定詞彙(R-IO-01).
+  - data URL 之 MIME 依實際輸出之格式,`heif`(AV1)標 `image/avif`(R-MIME-01).
+- 依賴: wsemi(本機安裝 1.9.129)、sharp(本機安裝 0.35.6).
+- 測試: `npm test`;`test/{base64,convert,crop,resize}.test.mjs`(標準輸出檔)、`test/unit-{entry,ext2mime,format,input,opt,range,write}.test.mjs`;檔案連結之案用 `test/tools/withFileLink.mjs`.
+- 已知缺口: 見規則帳本〈已知限制〉.檔案連結之案在無權建立檔案連結之環境以 fs 層模擬,該環境未驗真連結.
+
+## 最近一輪
+
+### ip1760(2026-12-28)
+
+- 範圍: 兩件外審 11 條(去重後 9 件)與排程第 904 項、第 1037 項之本套件部分,全部處理.
+- 驗證: 全套 519 案綠(0 失敗);新測試對改前之 `src` 149 案紅;新舊對拍 1,232 筆,兩版皆成功之 1,115 筆輸出位元組全部相同,其餘 117 筆兩版皆拒絕;機械變異 185 項殺 175 項,其餘 10 項為等價.
+- 刻意不做: `fpOut` 為連結者維持寫入其所指之檔.

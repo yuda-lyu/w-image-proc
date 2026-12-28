@@ -5,7 +5,8 @@ import wi from '../src/WImageProc.mjs'
 
 
 //需求: 不支援之輸出格式(bmp、heic)回sharp之錯誤、不寫出檔;
-//heif缺sharp之必要選項compression, 給定預設'av1'(本機之libvips只能編出AV1), 其餘編碼選項照轉傳
+//heif缺sharp之必要選項compression, 給定預設'av1'(本機之libvips只能編出AV1), 其餘編碼選項照轉傳;
+//data URL之MIME依實際輸出之格式(heif以AV1編碼者為image/avif, 編碼選項force為false而保留輸入格式者依輸入格式); 寫檔時格式與副檔名不同者維持寫出
 describe('unit-format', function() {
 
     let dir = './test/_tmp/unit-format'
@@ -24,6 +25,13 @@ describe('unit-format', function() {
 
     after(function() {
         fs.rmSync(dir, { recursive: true, force: true })
+    })
+
+    it('副檔名為原型鏈上之名稱(constructor)時回sharp之不支援格式錯誤, 不寫出檔', async function() {
+        let fpOut = `${dir}/o.constructor`
+        await assert.rejects(() => wi.convert(fpGrad, fpOut), /for format but received constructor/)
+        assert.strictEqual(fs.existsSync(fpOut), false)
+        await assert.rejects(() => wi.base64(fpGrad, 'constructor'), /for format but received constructor/)
     })
 
     ;['bmp', 'BMP'].forEach((ext) => {
@@ -57,11 +65,38 @@ describe('unit-format', function() {
     })
 
     ;['heif', 'HEIF'].forEach((ext) => {
-        it(`base64輸出${ext}之data URL為image/heif且內容為heif`, async function() {
+        it(`base64輸出${ext}之data URL為image/avif(內容以AV1編碼)`, async function() {
             let r = await wi.base64(fpGrad, ext)
-            let head = 'data:image/heif;base64,'
+            let head = 'data:image/avif;base64,'
             assert.strictEqual(r.slice(0, head.length), head)
             await checkHeif(Buffer.from(r.slice(head.length), 'base64'))
+        })
+    })
+
+    //force為false時sharp保留輸入圖片之格式
+    let isFmt = {
+        png: (b) => b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])),
+        jpg: (b) => b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
+        webp: (b) => b.subarray(8, 12).toString('latin1') === 'WEBP',
+        gif: (b) => b.subarray(0, 4).toString('latin1') === 'GIF8',
+        tiff: (b) => ['II*\0', 'MM\0*'].includes(b.subarray(0, 4).toString('latin1')),
+        avif: (b) => b.subarray(4, 12).toString('latin1') === 'ftypavif',
+    }
+    let mimes = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', tiff: 'image/tiff', avif: 'image/avif' }
+    Object.keys(isFmt).forEach((extInp) => {
+        it(`force為false而輸入為${extInp}時, data URL之MIME與內容皆為${extInp}; 寫檔維持寫出`, async function() {
+            let fpInp = `${dir}/inp.${extInp}`
+            await wi.convert(fpGrad, fpInp)
+            for (let ext of ['png', 'jpg', 'webp', 'avif', 'heif', 'gif', 'tiff']) {
+                let r = await wi.base64(fpInp, ext, { force: false })
+                let head = `data:${mimes[extInp]};base64,`
+                assert.strictEqual(r.slice(0, head.length), head, ext)
+                assert.ok(isFmt[extInp](Buffer.from(r.slice(head.length), 'base64')), ext)
+                assert.strictEqual(await wi.proc(fpInp, `${dir}/none.${ext}`, { force: false, returnBase64: true }), r, ext)
+                let fpOut = `${dir}/force.${ext}`
+                assert.strictEqual(await wi.convert(fpInp, fpOut, { force: false }), 'ok', ext)
+                assert.ok(isFmt[extInp](fs.readFileSync(fpOut)), ext)
+            }
         })
     })
 

@@ -1,6 +1,5 @@
-import proc from './proc.mjs'
+import { procCore } from './proc.mjs'
 import toPx from './toPx.mjs'
-import chkOpt from './chkOpt.mjs'
 
 
 /**
@@ -12,8 +11,8 @@ import chkOpt from './chkOpt.mjs'
  * @param {Integer} width 輸入裁切圖寬整數，單位px，同上但須在1~100000000
  * @param {Integer} height 輸入裁切圖高整數，單位px，同上
  * @param {String} fpOut 輸入目標圖片位置字串
- * @param {Object} [opt={}] 輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}
- * @return {Promise} 回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息
+ * @param {Object} [opt={}] 輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵(以位置參數為準)、funGetWidth、funGetHeight、funGetSize與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}
+ * @return {Promise} 回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息
  * @example
  *
  * import _ from 'lodash-es'
@@ -37,7 +36,7 @@ import chkOpt from './chkOpt.mjs'
  *             {
  *                 ext: 'png',
  *                 opt: {
- *                     compressionLevely: 5,
+ *                     compressionLevel: 5,
  *                 },
  *             },
  *         ], (o) => {
@@ -82,21 +81,16 @@ let crop = async (fpInp, left, top, width, height, fpOut, opt = {}) => {
     let cropWidth = toPx(width, 'width', 'a valid number', 1)
     let cropHeight = toPx(height, 'height', 'a valid number', 1)
 
-    //check opt
-    chkOpt(opt)
-
-    let optExt = {
-        ...opt,
+    let r = await procCore(fpInp, fpOut, opt, {
         cropLeft,
         cropTop,
         cropWidth,
         cropHeight,
-        funGetWidth: null, //移除
-        funGetHeight: null, //移除
-        funGetSize: null, //移除
+        funGetWidth: null, //不採用
+        funGetHeight: null, //不採用
+        funGetSize: null, //不採用
         returnBase64: false,
-    }
-    let r = await proc(fpInp, fpOut, optExt)
+    })
     return r
 }
 

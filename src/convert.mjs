@@ -1,5 +1,4 @@
-import proc from './proc.mjs'
-import chkOpt from './chkOpt.mjs'
+import { procCore } from './proc.mjs'
 
 
 /**
@@ -7,8 +6,8 @@ import chkOpt from './chkOpt.mjs'
  *
  * @param {String} fpInp 輸入來源圖片位置字串
  * @param {String} fpOut 輸入目標圖片位置字串
- * @param {Object} [opt={}] 輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}
- * @return {Promise} 回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息
+ * @param {Object} [opt={}] 輸入設定物件，鍵同proc，含各種類編碼設定，其中funGetWidth、funGetHeight、funGetSize、裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}
+ * @return {Promise} 回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息
  * @example
  *
  * import _ from 'lodash-es'
@@ -32,7 +31,7 @@ import chkOpt from './chkOpt.mjs'
  *             {
  *                 ext: 'png',
  *                 opt: {
- *                     compressionLevely: 5,
+ *                     compressionLevel: 5,
  *                 },
  *             },
  *         ], (o) => {
@@ -66,21 +65,16 @@ import chkOpt from './chkOpt.mjs'
  *
  */
 let convert = async(fpInp, fpOut, opt = {}) => {
-    //check opt
-    chkOpt(opt)
-
-    let optExt = {
-        ...opt,
-        cropLeft: null, //移除
-        cropTop: null, //移除
-        cropWidth: null, //移除
-        cropHeight: null, //移除
-        funGetWidth: null, //移除
-        funGetHeight: null, //移除
-        funGetSize: null, //移除
+    let r = await procCore(fpInp, fpOut, opt, {
+        cropLeft: null, //不採用
+        cropTop: null, //不採用
+        cropWidth: null, //不採用
+        cropHeight: null, //不採用
+        funGetWidth: null, //不採用
+        funGetHeight: null, //不採用
+        funGetSize: null, //不採用
         returnBase64: false,
-    }
-    let r = await proc(fpInp, fpOut, optExt)
+    })
     return r
 }
 

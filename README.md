@@ -25,9 +25,9 @@ A tool for image.
 
 | 名稱 | 參數 | 說明 |
 | --- | --- | --- |
-| proc | fpInp, fpOut, [opt], [opt.funGetWidth], [opt.funGetHeight], [opt.funGetSize], [opt.cropLeft], [opt.cropTop], [opt.cropWidth], [opt.cropHeight], [opt.density], [opt.returnBase64] | 圖片處理 |
+| proc | fpInp, fpOut, [opt], [opt.funGetWidth], [opt.funGetHeight], [opt.funGetSize], [opt.cropLeft], [opt.cropTop], [opt.cropWidth], [opt.cropHeight], [opt.density], [opt.background], [opt.returnBase64] | 圖片處理 |
 | convert | fpInp, fpOut, [opt] | 圖片轉換 |
-| resize | fpInp, width, height, fpOut, [opt] | 圖片縮小 |
+| resize | fpInp, fpOut, [opt], [opt.funGetWidth], [opt.funGetHeight], [opt.funGetSize] | 圖片縮小 |
 | crop | fpInp, left, top, width, height, fpOut, [opt] | 圖片裁切 |
 | base64 | fpInp, ext, [opt] | 圖片轉Base64字串 |
 
@@ -41,7 +41,7 @@ npm i w-image-proc
 ```
 
 #### Example for convert:
-> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g.convert.mjs)]
+> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g_convert.mjs)]
 ```alias
 import _ from 'lodash-es'
 import w from 'wsemi'
@@ -64,7 +64,7 @@ let test = async () => {
             {
                 ext: 'png',
                 opt: {
-                    compressionLevely: 5,
+                    compressionLevel: 5,
                 },
             },
         ], (o) => {
@@ -98,7 +98,7 @@ await test()
 ```
 
 #### Example for resize:
-> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g.resize.mjs)]
+> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g_resize.mjs)]
 ```alias
 import _ from 'lodash-es'
 import w from 'wsemi'
@@ -121,7 +121,7 @@ let test = async () => {
             {
                 ext: 'png',
                 opt: {
-                    compressionLevely: 5,
+                    compressionLevel: 5,
                 },
             },
         ], (o) => {
@@ -159,7 +159,7 @@ await test()
 ```
 
 #### Example for crop:
-> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g.crop.mjs)]
+> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g_crop.mjs)]
 ```alias
 import _ from 'lodash-es'
 import w from 'wsemi'
@@ -182,7 +182,7 @@ let test = async () => {
             {
                 ext: 'png',
                 opt: {
-                    compressionLevely: 5,
+                    compressionLevel: 5,
                 },
             },
         ], (o) => {
@@ -220,7 +220,7 @@ await test()
 ```
 
 #### Example for base64:
-> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g.base64.mjs)]
+> **Link:** [[dev source code](https://github.com/yuda-lyu/w-image-proc/blob/master/g_base64.mjs)]
 ```alias
 import fs from 'fs'
 import _ from 'lodash-es'
@@ -244,7 +244,7 @@ let test = async () => {
             {
                 ext: 'png',
                 opt: {
-                    compressionLevely: 5,
+                    compressionLevel: 5,
                 },
             },
         ], (o) => {
@@ -295,8 +295,21 @@ let b64 = await wi.base64('./in.png', 'jpg')
 console.log(b64.slice(0, 30))
 // => data:image/jpeg;base64,/9j/... (前30個字元)
 ```
+- 縮小之尺寸以 `opt.funGetWidth`、`opt.funGetHeight` 或 `opt.funGetSize` 給定,五個函數之 `opt` 鍵相同;各函數不採用之鍵(如 `convert` 之裁切四鍵)不讀取.
+- 編碼選項(`quality`、`compressionLevel` 等)原樣轉傳 `sharp`;給 `force: false` 時 `sharp` 保留輸入圖片之格式,寫出之檔其實際格式可能與副檔名不同,data URL 之 MIME 則依實際格式.
+- 有給回呼者,`opt` 之 `background` 與編碼選項於回呼完成後才讀取;執行中勿自他處改寫同一個 `opt`,各次呼叫請給各自之物件.
 
 ## Breaking changes
+
+### After 1.0.94
+- **Writing the output file**: the image is first written completely to a temporary file in the same folder and then replaces `fpOut`. If writing fails, the call rejects and an existing `fpOut` keeps its previous content (previously it was overwritten in place and could be left truncated). As a result, on Windows a target that is kept open by another program can now reject with `code: 'EPERM'` instead of being overwritten (close it and call again); if the target has several hard links, only the given name gets the new image; permissions set on the previous file are not kept; and on Windows a path containing a reserved name or a name ending with a dot or a space is rejected. A symbolic link given as `fpOut` is still written through, and the parent folder must still exist.
+- **Messages of write failures**: they are now `invalid fpOut: must be in an existing folder` (`code: 'ENOENT'`), `invalid fpOut: must be a file or not exist` (`code: 'EISDIR'` for a folder) or `failed to write fpOut: operation failed (code <code>)`. Previously they were Node.js messages containing the path. Check `err.code` instead of the message.
+- **Invalid input file**: a missing or invalid `fpInp` now rejects with `invalid fpInp: must be an existing file` (previously `fpInp[<path>] does not exist`). Update any code that compares the message. A symbolic link that points to a file is now accepted.
+- **`background: null`** (jpg, jpeg) now means not given and uses `'#fff'` (previously it produced a black background). Pass `'#000'` for black.
+- **Encoder options that are `undefined` or `null`** now mean not given and use the defaults of this package (previously they replaced them with the defaults of `sharp`, for example `quality` 80 instead of 100 for jpg and tiff, `compressionLevel` 6 instead of 9 for png, and lossy instead of lossless webp). Pass the value explicitly if you relied on the defaults of `sharp`.
+- **Data URL MIME type**: it now follows the actual output format. `heif`, which is encoded with AV1, is declared as `image/avif` (previously `image/heif`), and with `force: false` the format kept by `sharp` is declared (previously the one of the requested extension). The image bytes are unchanged.
+- **Reading `opt` in `convert()`, `resize()`, `crop()` and `base64()`**: these functions now read `opt` exactly like `proc()` instead of copying it first. Changes that a callback makes to `opt.background` or to an encoder option take effect, non-enumerable own properties are read, and the options that a function does not use are not read at all. When callbacks are given, do not change the same `opt` elsewhere while a call is pending; pass a separate object to each call. Without callbacks all five functions, including `proc()`, read everything before returning the promise.
+- **Options whose getter throws**: `density`, `background`, `returnBase64` and the callbacks are treated as not given, and an encoder option rejects with `invalid opt.<key>: must be a readable value` (previously the original error was passed through).
 
 ### After 1.0.74
 - **Data URL MIME type**: `base64()` (and `proc()` with `returnBase64`) now declares `image/avif` for `avif`, `image/tiff` for `tif`/`tiff`, and `image/jpeg` for `jpe` (previously `application/octet-stream`). The image bytes are unchanged.

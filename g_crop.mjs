@@ -20,7 +20,7 @@ let test = async () => {
             {
                 ext: 'png',
                 opt: {
-                    compressionLevely: 5,
+                    compressionLevel: 5,
                 },
             },
         ], (o) => {

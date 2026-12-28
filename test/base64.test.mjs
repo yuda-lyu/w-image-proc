@@ -27,7 +27,7 @@ describe('base64', function() {
                 {
                     ext: 'png',
                     opt: {
-                        compressionLevely: 5,
+                        compressionLevel: 9, //標準輸出檔之壓縮等級(同預設)
                     },
                 },
             ], (o) => {

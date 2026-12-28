@@ -1,16 +1,18 @@
-import proc from './proc.mjs'
-import chkOpt from './chkOpt.mjs'
+import { procCore } from './proc.mjs'
 
 
 /**
  * 圖片縮小
  *
+ * 尺寸由opt之funGetWidth、funGetHeight或funGetSize依原圖尺寸計算，只縮小不放大，皆未給時不縮小。
+ *
  * @param {String} fpInp 輸入來源圖片位置字串
- * @param {Integer} width 輸入圖寬整數，單位px
- * @param {Integer} height 輸入圖高整數，單位px
  * @param {String} fpOut 輸入目標圖片位置字串
- * @param {Object} [opt={}] 輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}
- * @return {Promise} 回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息
+ * @param {Object} [opt={}] 輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}
+ * @param {Function} [opt.funGetWidth=null] 輸入指定圖片寬度函數，高度等比例縮放，同proc，預設null
+ * @param {Function} [opt.funGetHeight=null] 輸入指定圖片高度函數，寬度等比例縮放，同proc，預設null
+ * @param {Function} [opt.funGetSize=null] 輸入指定圖片寬高度函數，同proc，預設null
+ * @return {Promise} 回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息
  * @example
  *
  * import _ from 'lodash-es'
@@ -34,7 +36,7 @@ import chkOpt from './chkOpt.mjs'
  *             {
  *                 ext: 'png',
  *                 opt: {
- *                     compressionLevely: 5,
+ *                     compressionLevel: 5,
  *                 },
  *             },
  *         ], (o) => {
@@ -72,21 +74,13 @@ import chkOpt from './chkOpt.mjs'
  *
  */
 let resize = async (fpInp, fpOut, opt = {}) => {
-    //check opt
-    chkOpt(opt)
-
-    let optExt = {
-        ...opt,
-        cropLeft: null, //移除
-        cropTop: null, //移除
-        cropWidth: null, //移除
-        cropHeight: null, //移除
-        // funGetWidth: null, //移除
-        // funGetHeight: null, //移除
-        // funGetSize: null, //移除
+    let r = await procCore(fpInp, fpOut, opt, {
+        cropLeft: null, //不採用
+        cropTop: null, //不採用
+        cropWidth: null, //不採用
+        cropHeight: null, //不採用
         returnBase64: false,
-    }
-    let r = await proc(fpInp, fpOut, optExt)
+    })
     return r
 }
 
