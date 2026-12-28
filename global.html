@@ -222,7 +222,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="base64.mjs.html">base64.mjs</a>, <a href="base64.mjs.html#line74">line 74</a>
+        <a href="base64.mjs.html">base64.mjs</a>, <a href="base64.mjs.html#line73">line 73</a>
     </li></ul></dd>
     
 
@@ -269,7 +269,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>import fs from 'fs'import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'base64'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevely: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].base64` //html        let ext = t.out.ext        let opt = {            ..._.get(t, 'out.opt', {}),        }        let b64 = await wi.base64(fpIn, ext, opt)        // b64 = `        //     &lt;img src="${b64}">        // `        fs.writeFileSync(fpOut, b64, 'utf8')        console.log(t.in.ext, t.out.ext, 'ok')    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
+    <pre class="prettyprint"><code>import fs from 'fs'import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'base64'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevel: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].base64` //html        let ext = t.out.ext        let opt = {            ..._.get(t, 'out.opt', {}),        }        let b64 = await wi.base64(fpIn, ext, opt)        // b64 = `        //     &lt;img src="${b64}">        // `        fs.writeFileSync(fpOut, b64, 'utf8')        console.log(t.in.ext, t.out.ext, 'ok')    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
 
 
 
@@ -408,7 +408,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -434,7 +434,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息</p>
+    <p>回傳Promise，resolve回傳data URL字串(data:<MIME>;base64,&lt;內容&gt;)，MIME依實際輸出之格式，reject回傳錯誤訊息</p>
 </div>
 
 
@@ -477,7 +477,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="convert.mjs.html">convert.mjs</a>, <a href="convert.mjs.html#line68">line 68</a>
+        <a href="convert.mjs.html">convert.mjs</a>, <a href="convert.mjs.html#line67">line 67</a>
     </li></ul></dd>
     
 
@@ -524,7 +524,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'convert'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevely: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].${t.out.ext}`        let opt = {            ..._.get(t, 'out.opt', {}),        }        let r = await wi.convert(fpIn, fpOut, opt)        console.log(t, r)    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
+    <pre class="prettyprint"><code>import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'convert'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevel: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].${t.out.ext}`        let opt = {            ..._.get(t, 'out.opt', {}),        }        let r = await wi.convert(fpIn, fpOut, opt)        console.log(t, r)    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
 
 
 
@@ -663,7 +663,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，鍵同proc，含各種類編碼設定，其中funGetWidth、funGetHeight、funGetSize、裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -689,7 +689,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息</p>
+    <p>回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息</p>
 </div>
 
 
@@ -732,7 +732,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="crop.mjs.html">crop.mjs</a>, <a href="crop.mjs.html#line77">line 77</a>
+        <a href="crop.mjs.html">crop.mjs</a>, <a href="crop.mjs.html#line76">line 76</a>
     </li></ul></dd>
     
 
@@ -779,7 +779,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'crop'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevely: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].${t.out.ext}`        let opt = {            ..._.get(t, 'out.opt', {}),        }        let left = 100        let top = 100        let width = 400        let height = 400        let r = await wi.crop(fpIn, left, top, width, height, fpOut, opt)        console.log(t, r)    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
+    <pre class="prettyprint"><code>import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'crop'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevel: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].${t.out.ext}`        let opt = {            ..._.get(t, 'out.opt', {}),        }        let left = 100        let top = 100        let width = 400        let height = 400        let r = await wi.crop(fpIn, left, top, width, height, fpOut, opt)        console.log(t, r)    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
 
 
 
@@ -1062,7 +1062,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵(以位置參數為準)、funGetWidth、funGetHeight、funGetSize與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}</p></td>
         </tr>
 
     
@@ -1088,7 +1088,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息</p>
+    <p>回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息</p>
 </div>
 
 
@@ -1130,13 +1130,17 @@
 某鍵之值非預期時視為未給，改用預設(opt.debug為true時以警告提示)；裁切四鍵除外，給了而無效，或給了任一鍵而四鍵未齊，即reject。
 數值類(裁切值、density、回呼回值)只收有效數字或十進位數字字串，不收'0x10'、'Infinity'、NaN、布林等。
 回呼回值非正數，或四捨五入後不在1~100000000時，reject固定訊息(invalid ret...: must be ...)。
-輸出格式依fpOut之副檔名，不支援之格式(例如bmp、heic)由sharp拒絕；heif以AV1編碼。</p></li></ul></dd>
+輸出格式依fpOut之副檔名，不支援之格式(例如bmp、heic)由sharp拒絕；heif以AV1編碼。
+編碼選項(例如quality、compressionLevel)原樣轉傳sharp，值為undefined、null者視為未給，讀取拋錯者reject(invalid opt.&lt;鍵&gt;: must be a readable value)。
+編碼選項給force為false時，sharp保留輸入圖片之格式，實際格式可能與副檔名不同：寫檔時照樣寫出，Base64之MIME依實際格式。
+有給回呼者，background與編碼選項於回呼完成後才讀取，故回呼中改寫opt者仍生效；無回呼者皆於呼叫當下讀取。
+寫檔為先完整寫入同資料夾之暫存檔再取代fpOut，失敗時reject且原檔不變；fpOut之資料夾須已存在。</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="proc.mjs.html">proc.mjs</a>, <a href="proc.mjs.html#line51">line 51</a>
+        <a href="proc.mjs.html">proc.mjs</a>, <a href="proc.mjs.html#line62">line 62</a>
     </li></ul></dd>
     
 
@@ -1246,7 +1250,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入來源圖片位置字串</p></td>
+            <td class="description last"><p>輸入來源圖片位置字串，須為既有檔案(含指向檔案之連結)，否則reject(invalid fpInp: must be an existing file)</p></td>
         </tr>
 
     
@@ -1672,6 +1676,46 @@
 
         <tr>
             
+                <td class="name"><code>background</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'#fff'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入jpg、jpeg之透明處底色，格式為sharp可解析之顏色，預設'#fff'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>returnBase64</code></td>
             
 
@@ -1738,7 +1782,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve當returnBase64=false時回傳成功訊息，當returnBase64=true時回傳Base64字串，reject回傳錯誤訊息</p>
+    <p>回傳Promise，resolve當returnBase64=false時回傳成功訊息'ok'，當returnBase64=true時回傳data URL字串(data:<MIME>;base64,&lt;內容&gt;)，reject回傳錯誤訊息</p>
 </div>
 
 
@@ -1765,7 +1809,7 @@
 
     
 
-    <h4 class="name" id="resize"><span class="type-signature type-signature-async">(async) </span>resize<span class="signature">(fpInp, width, height, fpOut, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
+    <h4 class="name" id="resize"><span class="type-signature type-signature-async">(async) </span>resize<span class="signature">(fpInp, fpOut, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
 
     
 
@@ -1775,13 +1819,14 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>圖片縮小</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>圖片縮小</p>
+<p>尺寸由opt之funGetWidth、funGetHeight或funGetSize依原圖尺寸計算，只縮小不放大，皆未給時不縮小。</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="resize.mjs.html">resize.mjs</a>, <a href="resize.mjs.html#line74">line 74</a>
+        <a href="resize.mjs.html">resize.mjs</a>, <a href="resize.mjs.html#line76">line 76</a>
     </li></ul></dd>
     
 
@@ -1828,7 +1873,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'resize'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevely: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].${t.out.ext}`        let opt = {            ..._.get(t, 'out.opt', {}),            funGetWidth: (mt) => {                // console.log('mt', mt)                return mt.width / 2            }        }        let r = await wi.resize(fpIn, fpOut, opt)        console.log(t, r)    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
+    <pre class="prettyprint"><code>import _ from 'lodash-es'import w from 'wsemi'import wi from './src/WImageProc.mjs'let test = async () => {    let pre = ''    let key = 'resize'    let ts = []    _.each(['png', 'svg'], (extIn) => {        _.each([            {                ext: 'jpg',            },            {                ext: 'webp',            },            {                ext: 'png',                opt: {                    compressionLevel: 5,                },            },        ], (o) => {            ts.push({                in: {                    ext: extIn,                },                out: {                    ...o,                },            })        })    })    await w.pmSeries(ts, async (t) => {        // console.log('t', t)        let fpIn = `./test/cocktail.${t.in.ext}`        let fpOut = `./test/cocktail_${pre}_${key}[${t.in.ext}_to_${t.out.ext}].${t.out.ext}`        let opt = {            ..._.get(t, 'out.opt', {}),            funGetWidth: (mt) => {                // console.log('mt', mt)                return mt.width / 2            }        }        let r = await wi.resize(fpIn, fpOut, opt)        console.log(t, r)    })}await test()    .catch((err) => {        console.log(err)    })</code></pre>
 
 
 
@@ -1892,78 +1937,6 @@
             
 
             <td class="description last"><p>輸入來源圖片位置字串</p></td>
-        </tr>
-
-    
-
-        <tr>
-            
-                <td class="name"><code>width</code></td>
-            
-
-            <td class="type">
-            
-                
-<span class="param-type">Integer</span>
-
-
-
-            
-            </td>
-
-            
-                <td class="attributes">
-                
-
-                
-
-                
-                </td>
-            
-
-            
-                <td class="default">
-                
-                </td>
-            
-
-            <td class="description last"><p>輸入圖寬整數，單位px</p></td>
-        </tr>
-
-    
-
-        <tr>
-            
-                <td class="name"><code>height</code></td>
-            
-
-            <td class="type">
-            
-                
-<span class="param-type">Integer</span>
-
-
-
-            
-            </td>
-
-            
-                <td class="attributes">
-                
-
-                
-
-                
-                </td>
-            
-
-            
-                <td class="default">
-                
-                </td>
-            
-
-            <td class="description last"><p>輸入圖高整數，單位px</p></td>
         </tr>
 
     
@@ -2039,7 +2012,157 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，含各種類編碼設定，非一般物件或不可讀即reject，預設{}</p></td>
+            <td class="description last"><p>輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>funGetWidth</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入指定圖片寬度函數，高度等比例縮放，同proc，預設null</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funGetHeight</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入指定圖片高度函數，寬度等比例縮放，同proc，預設null</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funGetSize</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入指定圖片寬高度函數，同proc，預設null</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
         </tr>
 
     
@@ -2065,7 +2188,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息</p>
+    <p>回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息</p>
 </div>
 
 
@@ -2107,7 +2230,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 07:14:08 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 29 2026 00:18:59 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
