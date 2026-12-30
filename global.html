@@ -726,13 +726,14 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>圖片裁切</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>圖片裁切</p>
+<p>輸入圖片帶EXIF方向者先依方向轉正，裁切座標以轉正後之圖計；向量圖以依opt.density點陣化後之圖計。</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="crop.mjs.html">crop.mjs</a>, <a href="crop.mjs.html#line76">line 76</a>
+        <a href="crop.mjs.html">crop.mjs</a>, <a href="crop.mjs.html#line78">line 78</a>
     </li></ul></dd>
     
 
@@ -1130,17 +1131,21 @@
 某鍵之值非預期時視為未給，改用預設(opt.debug為true時以警告提示)；裁切四鍵除外，給了而無效，或給了任一鍵而四鍵未齊，即reject。
 數值類(裁切值、density、回呼回值)只收有效數字或十進位數字字串，不收'0x10'、'Infinity'、NaN、布林等。
 回呼回值非正數，或四捨五入後不在1~100000000時，reject固定訊息(invalid ret...: must be ...)。
+輸入圖片帶EXIF方向者(例如手機直拍之照片)先依方向轉正再處理，輸出不帶方向資訊。
+回呼所得之metadata，其width與height為實際處理之圖之尺寸：向量圖已依density點陣化，帶EXIF方向者已轉正(orientation為1)。
+同時給縮小回呼與裁切四鍵者，先縮小後裁切，裁切座標以縮小後之圖計；要先裁切者分兩次呼叫。
 輸出格式依fpOut之副檔名，不支援之格式(例如bmp、heic)由sharp拒絕；heif以AV1編碼。
-編碼選項(例如quality、compressionLevel)原樣轉傳sharp，值為undefined、null者視為未給，讀取拋錯者reject(invalid opt.&lt;鍵&gt;: must be a readable value)。
-編碼選項給force為false時，sharp保留輸入圖片之格式，實際格式可能與副檔名不同：寫檔時照樣寫出，Base64之MIME依實際格式。
+編碼選項(例如quality、compressionLevel)原樣轉傳sharp，只取opt之自有且可列舉者，值為undefined、null者視為未給，讀取拋錯者reject(invalid opt.&lt;鍵&gt;: must be a readable value)。
+編碼選項給force為false時，sharp保留輸入圖片之格式，實際格式可能與副檔名不同：寫檔時照樣寫出，Base64之MIME依實際格式；實際格式非jpeg者不套用background，透明處保留。
 有給回呼者，background與編碼選項於回呼完成後才讀取，故回呼中改寫opt者仍生效；無回呼者皆於呼叫當下讀取。
-寫檔為先完整寫入同資料夾之暫存檔再取代fpOut，失敗時reject且原檔不變；fpOut之資料夾須已存在。</p></li></ul></dd>
+寫檔為先完整寫入同資料夾之暫存檔再取代fpOut，失敗時reject且原檔不變；fpOut之資料夾須已存在。暫存檔無法清除者，錯誤之numLeftover為其個數，沒有殘留者無此鍵。
+讀寫檔失敗之訊息為固定詞彙(不含路徑)，有系統錯誤碼者於錯誤之code；讀取輸入檔失敗者，原錯誤於cause(其訊息含路徑)。各情形之訊息與代碼見README之〈用法〉。</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="proc.mjs.html">proc.mjs</a>, <a href="proc.mjs.html#line62">line 62</a>
+        <a href="proc.mjs.html">proc.mjs</a>, <a href="proc.mjs.html#line70">line 70</a>
     </li></ul></dd>
     
 
@@ -1389,7 +1394,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入指定圖片寬度函數，函數輸入會提供圖片metadata物件，須回傳(或resolve)正數，四捨五入為整數，預設null</p></td>
+            <td class="description last"><p>輸入指定圖片寬度函數，函數輸入會提供圖片metadata物件(寬高為實際處理之圖之尺寸)，須回傳(或resolve)正數，四捨五入為整數，預設null</p></td>
         </tr>
 
     
@@ -1429,7 +1434,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入指定圖片高度函數，函數輸入會提供圖片metadata物件，須回傳(或resolve)正數，四捨五入為整數，預設null</p></td>
+            <td class="description last"><p>輸入指定圖片高度函數，函數輸入會提供圖片metadata物件(同上)，須回傳(或resolve)正數，四捨五入為整數，預設null</p></td>
         </tr>
 
     
@@ -1469,7 +1474,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入指定圖片寬高度函數，函數輸入會提供圖片metadata物件，須回傳(或resolve)含width與height正數之物件，四捨五入為整數，預設null</p></td>
+            <td class="description last"><p>輸入指定圖片寬高度函數，函數輸入會提供圖片metadata物件(同上)，須回傳(或resolve)含width與height正數之物件，四捨五入為整數，預設null</p></td>
         </tr>
 
     
@@ -1509,7 +1514,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入裁切左邊座標整數，單位px，四個裁切值須全給或全不給，給了而非有效數字即reject，預設null</p></td>
+            <td class="description last"><p>輸入裁切左邊座標整數，單位px，以轉正並縮小後之圖計，四個裁切值須全給或全不給，給了而非有效數字即reject，預設null</p></td>
         </tr>
 
     
@@ -1709,7 +1714,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入jpg、jpeg之透明處底色，格式為sharp可解析之顏色，預設'#fff'</p></td>
+            <td class="description last"><p>輸入jpg、jpeg之透明處底色，格式為sharp可解析之顏色，只在實際輸出為jpeg時套用，預設'#fff'</p></td>
         </tr>
 
     
@@ -1750,6 +1755,86 @@
             
 
             <td class="description last"><p>輸入是否回傳Base64字串布林值，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>debug</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否於選項之值不合而被略過時輸出警告布林值，須恰為true才生效，同一鍵於同一行程只警告一次，警告不含輸入值，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funLog</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入接收警告之函數，opt.debug為true時以(訊息, { fn, reason, key })呼叫，未給者以console.warn輸出，預設null</p></td>
         </tr>
 
     
@@ -1820,7 +1905,7 @@
     
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>圖片縮小</p>
-<p>尺寸由opt之funGetWidth、funGetHeight或funGetSize依原圖尺寸計算，只縮小不放大，皆未給時不縮小。</p></li></ul></dd>
+<p>尺寸由opt之funGetWidth、funGetHeight或funGetSize依原圖尺寸計算，只縮小不放大，皆未給時不縮小。原圖尺寸為實際處理之圖之尺寸：向量圖已依opt.density點陣化，帶EXIF方向者已轉正。</p></li></ul></dd>
     
 
     
@@ -2230,7 +2315,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 29 2026 00:18:59 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 15:35:33 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
