@@ -152,6 +152,22 @@ describe('unit-opt', function() {
         assert.deepStrictEqual(await runDims({ cropLeft: '4', cropTop: ' 3 ', cropWidth: '10', cropHeight: '8.4' }), [10, 8])
     })
 
+    it('縮小與裁切並用時先縮小後裁切, 裁切座標以縮小後之圖計', async function() {
+        let fpOut = nextOut()
+        await wi.proc(fpGrad, fpOut, { funGetWidth: () => 20, cropLeft: 10, cropTop: 5, cropWidth: 10, cropHeight: 10 })
+        assert.deepStrictEqual(await dimsOf(fpOut), [10, 10])
+        //分兩次呼叫(先縮小, 再裁切)之結果相同
+        let fpA = nextOut()
+        let fpB = nextOut()
+        await wi.resize(fpGrad, fpA, { funGetWidth: () => 20 })
+        await wi.crop(fpA, 10, 5, 10, 10, fpB)
+        assert.ok(fs.readFileSync(fpOut).equals(fs.readFileSync(fpB)))
+        //座標超出縮小後之圖(20x15)者拒絕, 即使仍在原圖(40x30)內
+        let fpNone = nextOut()
+        await assert.rejects(() => wi.proc(fpGrad, fpNone, { funGetWidth: () => 20, cropLeft: 20, cropTop: 15, cropWidth: 10, cropHeight: 10 }))
+        assert.strictEqual(fs.existsSync(fpNone), false)
+    })
+
     it('裁切鍵全為null、undefined或未給時不裁切', async function() {
         assert.deepStrictEqual(await runDims({ cropLeft: null, cropTop: null, cropWidth: null, cropHeight: null }), [40, 30])
         assert.deepStrictEqual(await runDims({ cropLeft: undefined, cropHeight: undefined }), [40, 30])

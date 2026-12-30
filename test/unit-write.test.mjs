@@ -13,6 +13,9 @@ import withFileLink from './tools/withFileLink.mjs'
 //(3)上層資料夾不存在時拒絕, 不自動建立
 //(4)fpOut為連結者寫入其所指之檔, 連結保留(原有行為)
 //(5)fpOut與fpInp為同一檔時可用
+//(6)暫存檔清除不了者, 錯誤之numLeftover為其個數(不帶路徑); 沒有殘留者無此鍵
+//(7)README所列各情形之訊息與有無code
+//(8)帶副檔名之裝置名(NUL.png等)照常寫出
 describe('unit-write', function() {
 
     let dir = './test/_tmp/unit-write'
@@ -185,6 +188,89 @@ describe('unit-write', function() {
         assert.equal(await wi.resize(fpSame, fpSame, { funGetWidth: () => 20 }), 'ok')
         assert.ok(fs.readFileSync(fpSame).equals(fs.readFileSync(fpOut)))
         assert.deepEqual(fs.readdirSync(fd).sort(), ['o.png', 'same.png'])
+    })
+
+    //(6)
+    let catchAsync = async (f) => {
+        try {
+            await f()
+        }
+        catch (err) {
+            return err
+        }
+        return null
+    }
+
+    it('寫入失敗且暫存檔清除不了時, 錯誤帶numLeftover為1, 訊息與欄位皆不含路徑', async function() {
+        fs.writeFileSync(fpOut, 'OLD-CONTENT')
+        let err = null
+        await withFs('unlinkSync', () => () => {
+            throw sysErr('EPERM')
+        }, () => withFs('writeFileSync', halfWrite, async () => {
+            err = await catchAsync(() => wi.convert(fpIn, fpOut))
+        }))
+        assert.equal(err.message, 'failed to write fpOut: operation failed (code ENOSPC)')
+        assert.equal(err.code, 'ENOSPC')
+        assert.equal(err.numLeftover, 1)
+        assert.deepEqual(Object.keys(err).sort(), ['code', 'numLeftover'])
+        assert.equal(fs.readdirSync(fd).length, 2) //原檔與殘留之暫存檔
+        assert.equal(fs.readFileSync(fpOut, 'utf8'), 'OLD-CONTENT')
+    })
+
+    it('失敗而暫存檔已清除者, 錯誤沒有numLeftover', async function() {
+        let errs = []
+        await withFs('writeFileSync', halfWrite, async () => {
+            errs.push(await catchAsync(() => wi.convert(fpIn, fpOut)))
+        })
+        errs.push(await catchAsync(() => wi.convert(fpIn, `${fd}/none/o.png`)))
+        assert.deepEqual(errs.map((err) => ['numLeftover' in err, err.code]), [[false, 'ENOSPC'], [false, 'ENOENT']])
+        assert.deepEqual(fs.readdirSync(fd), [])
+    })
+
+    //(7) README〈Breaking changes〉之寫檔失敗訊息表; code為undefined者表示錯誤沒有code
+    let msgFolder = 'invalid fpOut: must be in an existing folder'
+    let msgName = 'invalid fpOut: must not contain a name that is reserved on Windows or ends with a dot or space'
+    let failures = [
+        ['上層資料夾不存在', 'none/a.png', msgFolder, 'ENOENT'],
+        ['上層為檔案', 'file.txt/a.png', msgFolder, 'ENOTDIR'],
+        ['更上層為檔案', 'file.txt/b/a.png', msgFolder, 'ENOENT'],
+        ['目標為資料夾', 'folder.png', 'invalid fpOut: must be a file or not exist', 'EISDIR'],
+        ['以分隔符結尾', 'a.png/', 'invalid fpOut: must be a file path', undefined],
+    ]
+    let failuresWin = [
+        ['上層資料夾為裝置名', 'NUL/a.png', msgName, undefined],
+        ['上層資料夾名以點結尾', 'sub./a.png', msgName, undefined],
+        ['上層資料夾名以空白結尾', 'sub /a.png', msgName, undefined],
+        ['檔名含不允許之字元', 'a?.png', 'invalid fpOut: must be a file path', undefined],
+        ['上層資料夾名含不允許之字元', 'a|b/a.png', 'invalid fpOut: must not contain a parent folder name with control characters or <>:"|?*', undefined],
+    ]
+    let testFailure = ([label, name, message, code]) => {
+        it(`fpOut之${label}時拒絕, 訊息固定, ${code === undefined ? '沒有code' : `code為${code}`}`, async function() {
+            fs.writeFileSync(`${fd}/file.txt`, 'x')
+            fs.mkdirSync(`${fd}/folder.png`)
+            let err = await catchAsync(() => wi.convert(fpIn, `${path.resolve(fd)}/${name}`))
+            assert.equal(err.message, message)
+            assert.equal('code' in err, code !== undefined)
+            assert.equal(err.code, code)
+            assert.deepEqual(fs.readdirSync(fd).sort(), ['file.txt', 'folder.png'])
+        })
+    }
+    failures.forEach(testFailure)
+    if (process.platform === 'win32') {
+        failuresWin.forEach(testFailure)
+    }
+
+    //(8)
+    ;['NUL.png', 'con.jpg', 'aux.png', 'COM1.webp'].forEach((name) => {
+        it(`fpOut之檔名為${name}時照常寫出, 可列舉、讀回與刪除`, async function() {
+            let fp = `${path.resolve(fd)}/${name}`
+            assert.equal(await wi.convert(fpIn, fp), 'ok')
+            assert.deepEqual(fs.readdirSync(fd), [name])
+            let m = await sharp(fs.readFileSync(fp)).metadata()
+            assert.deepEqual([m.width, m.height], [40, 30])
+            fs.unlinkSync(fp)
+            assert.deepEqual(fs.readdirSync(fd), [])
+        })
     })
 
     //writeOut為內部函數: 說明字串之失敗(無系統錯誤碼)亦轉為Error, 參數名為fpOut

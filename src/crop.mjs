@@ -5,6 +5,8 @@ import toPx from './toPx.mjs'
 /**
  * 圖片裁切
  *
+ * 輸入圖片帶EXIF方向者先依方向轉正，裁切座標以轉正後之圖計；向量圖以依opt.density點陣化後之圖計。
+ *
  * @param {String} fpInp 輸入來源圖片位置字串
  * @param {Integer} left 輸入裁切左邊座標整數，單位px，須為有效數字或十進位數字字串，四捨五入後須在0~100000000，否則reject
  * @param {Integer} top 輸入裁切上邊座標整數，單位px，同上

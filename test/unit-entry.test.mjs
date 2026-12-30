@@ -1,6 +1,7 @@
 import assert from 'assert/strict'
 import fs from 'fs'
 import sharp from 'sharp'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import wi from '../src/WImageProc.mjs'
 
 
@@ -11,6 +12,8 @@ import wi from '../src/WImageProc.mjs'
 //(4)無回呼者於呼叫當下讀完opt: 以同一個opt改值後接續呼叫(不等待前一次)者互不影響
 //(5)內部引數不得由公開入口傳入
 //(6)background為null視為未給
+//(7)轉傳之編碼選項只取自有且可列舉者; 轉交sharp之各選項物件不受Object.prototype上之鍵影響
+//(8)opt.debug為true時, 非預期之值以(訊息, { fn, reason, key })交opt.funLog; 不為true者不呼叫
 describe('unit-entry', function() {
 
     let dir = './test/_tmp/unit-entry'
@@ -244,6 +247,94 @@ describe('unit-entry', function() {
     })
     it('公開物件只有五個函數', function() {
         assert.deepEqual(Object.keys(wi), names)
+    })
+
+    //(7)
+    names.forEach((name) => {
+        it(`${name}之編碼選項不可列舉者不轉傳, 讀取即拋錯者亦不觸發`, async function() {
+            let base = await entries[name](fpGrad, 'jpg', {})
+            assert.ok(!base.equals(await entries[name](fpGrad, 'jpg', { quality: 1 })), 'quality has no effect')
+            assert.ok((await entries[name](fpGrad, 'jpg', hidden({ quality: 1 }))).equals(base), 'value')
+            let o = Object.defineProperty({}, 'quality', {
+                enumerable: false,
+                get() {
+                    throw new Error('custom')
+                },
+            })
+            assert.ok((await entries[name](fpGrad, 'jpg', o)).equals(base), 'getter')
+        })
+    })
+
+    //withProto, 於f執行期間在Object.prototype掛上可列舉之鍵; 只在呼叫至編碼前之同步區段內有其他讀取者受影響, 故以同一行程依序執行
+    let withProto = async (key, value, writable, f) => {
+        // eslint-disable-next-line no-extend-native
+        Object.defineProperty(Object.prototype, key, { value, writable, enumerable: true, configurable: true })
+        try {
+            return await f()
+        }
+        finally {
+            delete Object.prototype[key]
+        }
+    }
+    let protos = [
+        ['jpg', {}, 'quality', 1],
+        ['jpg', {}, 'force', false],
+        ['jpeg', {}, 'progressive', true],
+        ['png', {}, 'compressionLevel', 0],
+        ['png', {}, 'palette', true],
+        ['webp', {}, 'effort', 0],
+        ['webp', {}, 'force', false],
+        ['avif', {}, 'effort', 0],
+        ['avif', {}, 'bitdepth', 10],
+        ['avif', {}, 'force', false],
+        ['heif', {}, 'quality', 1],
+        ['gif', {}, 'colours', 2],
+        ['tiff', {}, 'resolutionUnit', 'cm'],
+        ['tiff', {}, 'force', false],
+        ['png', {}, 'limitInputPixels', 10],
+        ['png', { funGetSize: () => ({ width: 20, height: 10 }) }, 'fit', 'contain'],
+        ['png', { funGetWidth: () => 20 }, 'kernel', 'nearest'],
+        ['png', { funGetHeight: () => 15 }, 'kernel', 'nearest'],
+    ]
+    protos.forEach(([ext, opt, key, value]) => {
+        it(`輸出${ext}${Object.keys(opt).map((k) => `(${k})`).join('')}時, Object.prototype之${key}不影響結果`, async function() {
+            let run = () => wi.proc(fpGrad, `${dir}/none.${ext}`, { returnBase64: true, ...opt })
+            let base = await run()
+            for (let writable of [true, false]) {
+                assert.ok(await withProto(key, value, writable, run) === base, `writable=${writable}`)
+            }
+        })
+    })
+
+    it('輸出avif時固定以av1編碼, opt.compression不影響結果, 其他編碼選項有作用', async function() {
+        let base = await entries.convert(fpGrad, 'avif', {})
+        assert.equal((await sharp(base).metadata()).compression, 'av1')
+        assert.ok((await entries.convert(fpGrad, 'avif', { compression: 'hevc' })).equals(base))
+        assert.ok(!(await entries.convert(fpGrad, 'avif', { quality: 1 })).equals(base))
+    })
+
+    it('透明圖輸出jpg時, Object.prototype之force不影響壓平', async function() {
+        let r = await withProto('force', false, true, () => entries.proc(fpIn, 'jpg', {}))
+        assert.equal((await sharp(r).metadata()).format, 'jpeg')
+        assert.ok(await isWhite(r))
+    })
+
+    //(8)
+    it('opt.debug為true時以funLog回報非預期之值, 不為true者不回報', async function() {
+        getOptReader.resetWarned()
+        let calls = []
+        let funLog = (...args) => {
+            calls.push(args)
+        }
+        for (let debug of [undefined, false, 'true', 1]) {
+            await wi.base64(fpGrad, 'png', { debug, funLog, density: '0x10' })
+        }
+        assert.deepEqual(calls, [])
+        await wi.base64(fpGrad, 'png', { debug: true, funLog, density: '0x10' })
+        assert.equal(calls.length, 1)
+        let [msg, info] = calls[0]
+        assert.equal(msg, '[w-image-proc proc] invalid opt.density: must be a valid number, using default 96')
+        assert.deepEqual(info, { fn: 'w-image-proc proc', reason: 'invalid', key: 'density' })
     })
 
     //(6) background為null

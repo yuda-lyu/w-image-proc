@@ -9,6 +9,7 @@ import withFileLink from './tools/withFileLink.mjs'
 //需求:
 //(1)輸入檔不存在或無效時, 五個入口皆以固定訊息拒絕, 不回顯輸入值
 //(2)指向檔案之連結視為檔案; 懸空連結與指向資料夾之連結拒絕
+//(3)輸入檔存在而讀取失敗時, 訊息為固定詞彙(不帶路徑), 系統錯誤碼於code, 原錯誤於cause
 describe('unit-input', function() {
 
     let dir = './test/_tmp/unit-input'
@@ -73,6 +74,55 @@ describe('unit-input', function() {
             let direct = await run(fpIn)
             let linked = await withFileLink(fpIn, `${dir}/link.png`, () => run(`${dir}/link.png`))
             assert.ok(linked === direct, 'output differs')
+        })
+
+        ;['EACCES', 'EBUSY', 'ENOENT'].forEach((code) => {
+            it(`${name}之輸入檔存在而讀取得${code}時, 以固定訊息拒絕, 不寫出檔`, async function() {
+                let orig = fs.readFileSync
+                let raw = Object.assign(new Error(`${code}: operation, open '${path.resolve(fpIn)}'`), { code })
+                fs.readFileSync = (p, ...args) => {
+                    if (p === fpIn) {
+                        throw raw
+                    }
+                    return orig(p, ...args)
+                }
+                let err = null
+                try {
+                    await f(fpIn).catch((e) => {
+                        err = e
+                    })
+                }
+                finally {
+                    fs.readFileSync = orig
+                }
+                assert.ok(err instanceof Error)
+                assert.equal(err.message, `failed to read fpInp: operation failed (code ${code})`)
+                assert.equal(err.code, code)
+                assert.ok(err.cause === raw, 'cause is not the original error')
+                assert.deepEqual(Object.keys(err), ['code']) //cause不可列舉, 序列化不帶出路徑
+                assert.equal(fs.existsSync(fpOut), false)
+            })
+        })
+
+        it(`${name}之輸入檔讀取得沒有代碼之錯誤時, 訊息固定而沒有code`, async function() {
+            let orig = fs.readFileSync
+            fs.readFileSync = (p, ...args) => {
+                if (p === fpIn) {
+                    throw new Error('secret-name')
+                }
+                return orig(p, ...args)
+            }
+            let err = null
+            try {
+                await f(fpIn).catch((e) => {
+                    err = e
+                })
+            }
+            finally {
+                fs.readFileSync = orig
+            }
+            assert.equal(err.message, 'failed to read fpInp: operation failed')
+            assert.equal('code' in err, false)
         })
 
         it(`${name}之輸入檔為懸空連結時拒絕`, async function() {

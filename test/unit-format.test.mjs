@@ -100,6 +100,63 @@ describe('unit-format', function() {
         })
     })
 
+    //只在實際輸出為jpeg時壓平底色
+    let toAlpha = (ext) => sharp({ create: { width: 8, height: 6, channels: 4, background: { r: 200, g: 100, b: 50, alpha: 0 } } }).toFormat(ext, { lossless: true }).toBuffer()
+    let rawOf = async (url) => {
+        let { data, info } = await sharp(Buffer.from(url.split(';base64,')[1], 'base64')).raw().toBuffer({ resolveWithObject: true })
+        return { px: [...data.subarray(0, info.channels)], channels: info.channels, dims: [info.width, info.height] }
+    }
+
+    ;['jpg', 'jpeg'].forEach((ext) => {
+
+        ;['png', 'webp'].forEach((extInp) => {
+            it(`force為false而透明之${extInp}輸出為${ext}時, 保留${extInp}與透明通道, 不套用background`, async function() {
+                let fpInp = `${dir}/alpha-${ext}.${extInp}`
+                fs.writeFileSync(fpInp, await toAlpha(extInp))
+                for (let opt of [{ force: false }, { force: false, background: '#000000' }]) {
+                    let url = await wi.base64(fpInp, ext, opt)
+                    assert.strictEqual(url.slice(0, url.indexOf(';')), `data:${mimes[extInp]}`)
+                    let r = await rawOf(url)
+                    assert.strictEqual(r.channels, 4)
+                    assert.strictEqual(r.px[3], 0)
+                    let fpOut = `${dir}/alpha-out.${ext}`
+                    assert.strictEqual(await wi.convert(fpInp, fpOut, opt), 'ok')
+                    assert.ok(isFmt[extInp](fs.readFileSync(fpOut)))
+                    assert.strictEqual((await sharp(fs.readFileSync(fpOut)).metadata()).hasAlpha, true)
+                }
+            })
+        })
+
+        it(`透明之svg以force為false輸出為${ext}時為png, 透明處保留`, async function() {
+            let fpInp = `${dir}/alpha-${ext}.svg`
+            fs.writeFileSync(fpInp, '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="30"><rect x="30" width="30" height="30" fill="#f00"/></svg>', 'utf8')
+            let url = await wi.base64(fpInp, ext, { force: false })
+            assert.strictEqual(url.slice(0, 15), 'data:image/png;')
+            assert.strictEqual((await rawOf(url)).px[3], 0)
+        })
+
+        it(`force未給、為true、null、undefined或非布林false者, 透明處照樣壓平為底色而輸出${ext}`, async function() {
+            let fpInp = `${dir}/alpha-flat-${ext}.png`
+            fs.writeFileSync(fpInp, await toAlpha('png'))
+            for (let opt of [{}, { force: true }, { force: null }, { force: undefined }, { force: 0 }]) {
+                let url = await wi.base64(fpInp, ext, { ...opt, background: '#0000ff' })
+                assert.strictEqual(url.slice(0, 16), 'data:image/jpeg;')
+                let r = await rawOf(url)
+                assert.strictEqual(r.channels, 3)
+                assert.ok(r.px[0] < 10 && r.px[1] < 10 && r.px[2] > 245, r.px.join())
+            }
+        })
+
+        it(`輸入為jpg而force為false時, 輸出${ext}與force未給者相同`, async function() {
+            let fpInp = `${dir}/src-${ext}.jpg`
+            await wi.convert(fpGrad, fpInp)
+            let a = await wi.base64(fpInp, ext, { force: false })
+            assert.strictEqual(a.slice(0, 16), 'data:image/jpeg;')
+            assert.deepStrictEqual((await rawOf(a)), (await rawOf(await wi.base64(fpInp, ext))))
+        })
+
+    })
+
     it('compression給undefined或null時仍取預設av1', async function() {
         let base = await wi.base64(fpGrad, 'heif')
         assert.strictEqual(await wi.base64(fpGrad, 'heif', { compression: undefined }), base)
