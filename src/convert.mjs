@@ -5,7 +5,7 @@ import { procCore } from './proc.mjs'
  * 圖片轉換
  *
  * @param {String} fpInp 輸入來源圖片位置字串
- * @param {String} fpOut 輸入目標圖片位置字串
+ * @param {String} fpOut 輸入目標圖片位置字串，相對路徑依呼叫當下之工作目錄(同proc)
  * @param {Object} [opt={}] 輸入設定物件，鍵同proc，含各種類編碼設定，其中funGetWidth、funGetHeight、funGetSize、裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}
  * @return {Promise} 回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息
  * @example

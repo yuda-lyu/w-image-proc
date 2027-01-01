@@ -7,7 +7,7 @@ import { procCore } from './proc.mjs'
  * 尺寸由opt之funGetWidth、funGetHeight或funGetSize依原圖尺寸計算，只縮小不放大，皆未給時不縮小。原圖尺寸為實際處理之圖之尺寸：向量圖已依opt.density點陣化，帶EXIF方向者已轉正。
  *
  * @param {String} fpInp 輸入來源圖片位置字串
- * @param {String} fpOut 輸入目標圖片位置字串
+ * @param {String} fpOut 輸入目標圖片位置字串，相對路徑依呼叫當下之工作目錄(同proc)
  * @param {Object} [opt={}] 輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}
  * @param {Function} [opt.funGetWidth=null] 輸入指定圖片寬度函數，高度等比例縮放，同proc，預設null
  * @param {Function} [opt.funGetHeight=null] 輸入指定圖片高度函數，寬度等比例縮放，同proc，預設null

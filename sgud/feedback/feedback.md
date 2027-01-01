@@ -15,3 +15,5 @@
 | 2026-12-30 | 處置 | #4、#7 | 已採:wsemi 1.9.132 提供 `followLink` 與 `name`,`src/writeOut.mjs` 已改用並刪去自寫之連結解析與字首替換,收拒與訊息不變 | `src/writeOut.mjs`;`test/unit-write.test.mjs` |
 | 2026-12-30 | 處置 | #6 | 不採:暫存檔名含行程代號、毫秒與 4 位亂數,寫入為同步(同一行程同一毫秒內之兩次寫入須再抽到同一亂數才會相同),實際碰撞可忽略;遇同名項目即拒絕,是為了不動到他人之檔 | wsemi `src/_fsSafe.mjs` 之 `tmpPathOf` |
 | 2026-12-30 | 處置 | #5、#8 | 已採:列入全域技能 role-coder-for-validate 之下一批修改 | — |
+| 2027-01-01 | 自有套件 | wsemi(新增公開函數) | #9 建議公開「路徑於呼叫當時定案為絕對路徑」之函數(例如 `fsPathAbs`):wsemi 已有內部用之 `src/_fsPathAbs.mjs` 供其檔案函數使用,但使用端若在自己的等待之前要先定案(寫檔在影像處理、網路下載之後者),只能各自重寫同一段(Windows 用 `path.resolve` 並保留尾端分隔字元、posix 不以字面消去 `..`、取不到工作目錄者原樣) | `src/toAbsPath.mjs`;規則帳本 R-IO-02;本輪另有兩個套件自寫同形之函數 |
+| 2027-01-01 | 處置 | #9 | 已採:wsemi 下一版公開 `fsGetAbsPath(fp, opt)`,安裝後改用並移除自寫之 `toAbsPath` | `src/toAbsPath.mjs` |

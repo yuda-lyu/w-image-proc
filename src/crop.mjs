@@ -12,7 +12,7 @@ import toPx from './toPx.mjs'
  * @param {Integer} top 輸入裁切上邊座標整數，單位px，同上
  * @param {Integer} width 輸入裁切圖寬整數，單位px，同上但須在1~100000000
  * @param {Integer} height 輸入裁切圖高整數，單位px，同上
- * @param {String} fpOut 輸入目標圖片位置字串
+ * @param {String} fpOut 輸入目標圖片位置字串，相對路徑依呼叫當下之工作目錄(同proc)
  * @param {Object} [opt={}] 輸入設定物件，鍵同proc，含各種類編碼設定，其中裁切四鍵(以位置參數為準)、funGetWidth、funGetHeight、funGetSize與returnBase64不採用(不讀取)，非一般物件或不可讀即reject，預設{}
  * @return {Promise} 回傳Promise，resolve回傳成功訊息'ok'，reject回傳錯誤訊息
  * @example

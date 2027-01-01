@@ -2,7 +2,7 @@
 
 本檔為套件設計與開發階段之規則帳本(藍圖),為要求程式碼須長成什麼樣,或由規格產出之測試(項目/說明/流程)有哪些,包含軸、單一擁有者、已知限制、破壞性變更紀錄,以及對應是哪些測試檔案或指令等,由agent自行編列、擴充與維護.當前已做到哪些記於`sgud/state/state.md`.過長時依類型拆為`rulebook_<類型>.md`,本檔只留索引.
 
-本檔 2026-12-04 新建;2026-12-28 改 R-OPT-01、R-NUM-01、R-MIME-01、R-FMT-01,新增 R-IO-01、R-DOC-01;2026-12-30 改 R-OPT-01、R-FMT-01、R-IO-01、R-DOC-01,新增 R-GEOM-01.
+本檔 2026-12-04 新建;2026-12-28 改 R-OPT-01、R-NUM-01、R-MIME-01、R-FMT-01,新增 R-IO-01、R-DOC-01;2026-12-30 改 R-OPT-01、R-FMT-01、R-IO-01、R-DOC-01,新增 R-GEOM-01;2027-01-01 新增 R-IO-02.
 
 ## 定位
 
@@ -91,6 +91,22 @@
 - Windows 之名稱: 帶副檔名之裝置名(`NUL.png`、`con.jpg`)可寫出、列舉、讀回與刪除,照收;只拒不帶副檔名者(實際上為資料夾名,因輸出檔必有副檔名)與以點、空白結尾者(判定在 wsemi).
 - 已知限制(刻意): 暫存檔名碰撞(同一毫秒、同一亂數)得 `EEXIST` 而失敗:檔名含行程代號、毫秒與亂數且寫入為同步,機率可忽略,不重試;目標正被其他程式開啟時,Windows 上可能以 `code: 'EPERM'` 拒絕(不改為直接覆寫);目標有多個硬連結者只有所給之名稱得到新內容;原檔之權限設定不沿用.
 - 測試: `test/unit-write.test.mjs`、`test/unit-input.test.mjs`(檔案連結以 `test/tools/withFileLink.mjs` 建立,無權建立者於 fs 層模擬).
+
+## R-IO-02 路徑於呼叫當下定案
+
+- 依據: 跨套件規格〈輸入參數之檢測機制〉V25.
+- 規則: 公開函數收到之路徑參數,於第一個等待之後才用到檔案系統者,須在檢測之後、任何等待之前以 `src/toAbsPath.mjs` 轉為絕對路徑,其後只用該值;取副檔名與訊息仍用原字串.第一個等待之前即用畢者不轉.理由:工作目錄是行程層級之狀態,相對路徑於使用時才解析,呼叫端於等待中 `process.chdir` 即寫到另一夾(同名檔被覆蓋).
+  - `toAbsPath`: 非有效字串原樣(`path.resolve('')` 即工作目錄);Windows 用 `path.resolve`,完整路徑與尾端帶分隔字元者原樣(分隔字元被消去者,原本拒收之 `a.png/` 即成為可寫);posix 只接於工作目錄之後,不以字面消去 `..`(連結之後之 `..` 為所指處之上層);取不到工作目錄者原樣,由寫檔回報.
+- 站點全集(公開入口之路徑參數):
+
+  | 參數 | 入口 | 用在 | 判定 |
+  |---|---|---|---|
+  | `fpInp` | `proc`、`convert`、`resize`、`crop`、`base64` | `procCore` 之 `fsIsFile`、`readInp`(皆同步,第一個等待之前) | 刻意不套 |
+  | `fpOut` | `proc`、`convert`、`resize`、`crop` | `writeOut`(等待之後) | 已套 |
+  | (內部 `out.<ext>`) | `base64` | 只取副檔名,不寫檔 | 刻意不套 |
+
+- 盤點指令: `git grep --untracked -nE 'fp(Inp|Out)' -- src` 逐一對上表;`git grep --untracked -nE 'toAbsPath\(|writeOut\(' -- src`:`proc.mjs` 各 1 處呼叫,`writeOut` 之引數為轉換後之值.
+- 測試: `test/unit-cwd.test.mjs`(子行程呼叫後立即切換工作目錄;拒絕之訊息與代碼同絕對路徑者)、`test/unit-abspath.test.mjs`(含 posix 語意).
 
 ## R-DOC-01 文件與範例
 

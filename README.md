@@ -296,6 +296,7 @@ console.log(b64.slice(0, 30))
 // => data:image/jpeg;base64,/9j/... (前30個字元)
 ```
 - 縮小之尺寸以 `opt.funGetWidth`、`opt.funGetHeight` 或 `opt.funGetSize` 給定,五個函數之 `opt` 鍵相同;各函數不採用之鍵(如 `convert` 之裁切四鍵)不讀取.
+- 相對路徑之 `fpOut` 依呼叫當下之工作目錄,處理中(讀 metadata、回呼、編碼)切換工作目錄不影響寫到何處;`fpInp` 於呼叫當下讀入.
 - 回呼所得之 `width`、`height` 為實際處理之圖之尺寸:向量圖已依 `opt.density`(預設 96)點陣化,照片已依 EXIF 方向轉正;輸出不帶方向資訊.
 - `proc()` 同時給縮小回呼與裁切四鍵時,先縮小後裁切,裁切座標以縮小後之圖計;要先裁切者分兩次呼叫(先 `crop()`,再 `resize()`).
 - 編碼選項(`quality`、`compressionLevel` 等)原樣轉傳 `sharp`,只取 `opt` 之自有且可列舉者;給 `force: false` 時 `sharp` 保留輸入圖片之格式,寫出之檔其實際格式可能與副檔名不同,data URL 之 MIME 則依實際格式.`opt.background` 只在實際輸出為 jpeg 時套用,保留為他種格式者透明處不變.
@@ -321,6 +322,9 @@ console.log(b64.slice(0, 30))
 - 有給回呼者,`opt` 之 `background` 與編碼選項於回呼完成後才讀取;執行中勿自他處改寫同一個 `opt`,各次呼叫請給各自之物件.
 
 ## Breaking changes
+
+### After 1.0.96
+- **Relative `fpOut`**: it is now resolved against the working directory at the time of the call. Previously it was resolved when the image was written, after it had been processed, so calling `process.chdir()` while a call was pending wrote into the other directory and could overwrite a file of the same name there. Remove any code that relied on that.
 
 ### After 1.0.95
 - **EXIF orientation**: an input image with an EXIF orientation (such as a photo taken with a phone held upright) is now rotated and mirrored to its upright position before anything else. Previously the orientation was dropped without being applied, so the output was displayed sideways or mirrored. The `width` and `height` given to the callbacks and the crop coordinates now refer to the upright image, and the `orientation` given to the callbacks is `1`. The output still carries no orientation. If you rotated such images yourself before or after calling, remove that step; if your crop coordinates were based on the stored image, base them on the upright image. Images without an orientation give the same output as before.
