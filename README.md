@@ -323,6 +323,10 @@ console.log(b64.slice(0, 30))
 
 ## Breaking changes
 
+### After 1.0.97
+- **`fpOut` that starts with two separators but names no share, on Windows** (such as `\\a.png`): it is now a file in the root folder of the current drive, as Node.js itself resolves it. Previously it was rejected with `invalid fpOut: must be a file path`. For a network location, give the host and the share (`\\host\share\a.png`).
+- **Relative `fpOut` when the working directory was renamed or removed while the process was running** (Linux and macOS): it is now resolved against the folder the process is actually in. After a rename the image is written into the renamed folder; previously the call could reject with `invalid fpOut: must be in an existing folder`. After a removal the call rejects with `failed to write fpOut: operation failed (code ENOENT)`; previously the message could be `invalid fpOut: must be in an existing folder`. `err.code` is `ENOENT` in both cases.
+
 ### After 1.0.96
 - **Relative `fpOut`**: it is now resolved against the working directory at the time of the call. Previously it was resolved when the image was written, after it had been processed, so calling `process.chdir()` while a call was pending wrote into the other directory and could overwrite a file of the same name there. Remove any code that relied on that.
 

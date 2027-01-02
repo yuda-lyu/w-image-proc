@@ -95,8 +95,8 @@
 ## R-IO-02 路徑於呼叫當下定案
 
 - 依據: 跨套件規格〈輸入參數之檢測機制〉V25.
-- 規則: 公開函數收到之路徑參數,於第一個等待之後才用到檔案系統者,須在檢測之後、任何等待之前以 `src/toAbsPath.mjs` 轉為絕對路徑,其後只用該值;取副檔名與訊息仍用原字串.第一個等待之前即用畢者不轉.理由:工作目錄是行程層級之狀態,相對路徑於使用時才解析,呼叫端於等待中 `process.chdir` 即寫到另一夾(同名檔被覆蓋).
-  - `toAbsPath`: 非有效字串原樣(`path.resolve('')` 即工作目錄);Windows 用 `path.resolve`,完整路徑與尾端帶分隔字元者原樣(分隔字元被消去者,原本拒收之 `a.png/` 即成為可寫);posix 只接於工作目錄之後,不以字面消去 `..`(連結之後之 `..` 為所指處之上層);取不到工作目錄者原樣,由寫檔回報.
+- 規則: 公開函數收到之路徑參數,於第一個等待之後才用到檔案系統者,須在檢測之後、任何等待之前以 wsemi `fsGetAbsPath` 轉為絕對路徑(不自寫),其後只用該值;取副檔名與訊息仍用原字串.第一個等待之前即用畢者不轉.理由:工作目錄是行程層級之狀態,相對路徑於使用時才解析,呼叫端於等待中 `process.chdir` 即寫到另一夾(同名檔被覆蓋).
+  - `fsGetAbsPath`: 非字串與只有空白者原樣(`path.resolve('')` 即工作目錄;此類之副檔名為空,先由 sharp 拒絕,到不了寫檔);Windows 用 `path.resolve`,完整路徑原樣,尾端之分隔字元保留(被消去者,原本拒收之 `a.png/` 即成為可寫),沒有分享名之 `\\a.png` 依目前磁碟解析;posix 只接於工作目錄之後,不以字面消去 `..`(連結之後之 `..` 為所指處之上層),工作目錄取實際所在而不用 Node 之快取;取不到工作目錄者原樣,由寫檔回報.
 - 站點全集(公開入口之路徑參數):
 
   | 參數 | 入口 | 用在 | 判定 |
@@ -105,8 +105,8 @@
   | `fpOut` | `proc`、`convert`、`resize`、`crop` | `writeOut`(等待之後) | 已套 |
   | (內部 `out.<ext>`) | `base64` | 只取副檔名,不寫檔 | 刻意不套 |
 
-- 盤點指令: `git grep --untracked -nE 'fp(Inp|Out)' -- src` 逐一對上表;`git grep --untracked -nE 'toAbsPath\(|writeOut\(' -- src`:`proc.mjs` 各 1 處呼叫,`writeOut` 之引數為轉換後之值.
-- 測試: `test/unit-cwd.test.mjs`(子行程呼叫後立即切換工作目錄;拒絕之訊息與代碼同絕對路徑者)、`test/unit-abspath.test.mjs`(含 posix 語意).
+- 盤點指令: `git grep --untracked -nE 'fp(Inp|Out)' -- src` 逐一對上表;`git grep --untracked -nE 'fsGetAbsPath\(|writeOut\(' -- src`:`proc.mjs` 各 1 處呼叫,`writeOut` 之引數為轉換後之值.
+- 測試: `test/unit-cwd.test.mjs`(子行程呼叫後立即切換工作目錄;拒絕之訊息與代碼同絕對路徑者).轉換本身由 wsemi 測.
 
 ## R-DOC-01 文件與範例
 

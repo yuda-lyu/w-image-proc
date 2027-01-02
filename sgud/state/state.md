@@ -6,8 +6,10 @@
 
 ## 圖片處理 `WImageProc`(`proc`、`convert`、`resize`、`crop`、`base64`)
 
-- 現況: 已實作.`package.json` 版本 1.0.96.各版之破壞性變更見 README〈Breaking changes〉.
-- 晚於 1.0.96 之改動:
+- 現況: 已實作.`package.json` 版本 1.0.97.各版之破壞性變更見 README〈Breaking changes〉.
+- 晚於 1.0.97 之改動:
+  - 路徑定案改用 wsemi `fsGetAbsPath`,不自寫:Windows 上沒有分享名之 `\\a.png` 由拒收改為依目前磁碟解析;Linux、macOS 取工作目錄之實際所在(R-IO-02).
+- 1.0.97 起:
   - 相對之 `fpOut` 依呼叫當下之工作目錄,處理期間切換工作目錄不影響寫到哪裡(R-IO-02).
 - 1.0.96 起:
   - 輸入圖片先依 EXIF 方向轉正;回呼所得之寬高為實際處理之圖之尺寸(向量圖依 `density`,照片已轉正)(R-GEOM-01).
@@ -21,11 +23,15 @@
   - 寫檔改為原子寫入,失敗時原檔不變;訊息不帶路徑(R-IO-01).
   - 輸入檔收指向檔案之連結;無效輸入檔之訊息為固定詞彙(R-IO-01).
   - data URL 之 MIME 依實際輸出之格式,`heif`(AV1)標 `image/avif`(R-MIME-01).
-- 依賴: wsemi(本機安裝 1.9.135)、sharp(本機安裝 0.35.6).
-- 測試: `npm test`;`test/{base64,convert,crop,resize}.test.mjs`(標準輸出檔)、`test/unit-{abspath,cwd,default,density,entry,ext2mime,format,input,opt,orient,range,write}.test.mjs`;檔案連結之案用 `test/tools/withFileLink.mjs`,切換工作目錄之案用 `test/tools/lateChdirChild.mjs`.
+- 依賴: wsemi(本機安裝 1.9.138)、sharp(本機安裝 0.35.6).
+- 測試: `npm test`;`test/{base64,convert,crop,resize}.test.mjs`(標準輸出檔)、`test/unit-{cwd,default,density,entry,ext2mime,format,input,opt,orient,range,write}.test.mjs`;檔案連結之案用 `test/tools/withFileLink.mjs`,切換工作目錄之案用 `test/tools/lateChdirChild.mjs`.
 - 已知缺口: 見規則帳本〈已知限制〉.檔案連結之案在無權建立檔案連結之環境以 fs 層模擬,該環境未驗真連結.
 
 ## 最近一輪
+
+### 改用共用函數(2027-01-03)
+
+- 自寫之 `toAbsPath` 改用 wsemi `fsGetAbsPath`(R-IO-02);全套 732 通過、0 失敗(少去只驗自寫函數之 6 案);機械變異 1 項,被殺.
 
 ### ip2096(2027-01-01)
 
